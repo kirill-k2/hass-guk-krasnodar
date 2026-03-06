@@ -21,7 +21,7 @@ from typing import (
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import ServiceResponse
 from homeassistant.const import (
@@ -106,18 +106,13 @@ class GUKKrasnodarAccount(GUKKrasnodarSensor):
 
     config_key: ClassVar[str] = CONF_ACCOUNTS
 
-    _attr_unit_of_measurement = "руб."
+    _attr_native_unit_of_measurement = "руб."
     _attr_icon = "mdi:home-city-outline"
     _attr_device_class = DOMAIN + "_account"
 
     _supported_services: ClassVar[SupportedServicesType] = {
         None: {},
     }
-
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, *kwargs)
-
-        self.entity_id: Optional[str] = "sensor." + self.entity_id_prefix + "_account"
 
     @property
     def code(self) -> str:
@@ -129,13 +124,18 @@ class GUKKrasnodarAccount(GUKKrasnodarSensor):
         return f"{DOMAIN}_account_{self._account.code}"
 
     @property
-    def state(self) -> Union[float, str]:
+    def native_value(self) -> Union[float, str]:
         balance = self._account.balance
         if balance is None:
             return STATE_UNKNOWN
         if balance == 0.0:
             return 0.0
         return balance
+
+    @property
+    def state(self) -> Union[float, str]:
+        """Alias for native_value for base class compatibility."""
+        return self.native_value
 
     @property
     def sensor_related_attributes(self) -> Optional[Mapping[str, Any]]:
@@ -211,6 +211,7 @@ class GUKKrasnodarMeter(GUKKrasnodarSensor):
 
     _attr_icon = "mdi:counter"
     _attr_device_class = DOMAIN + "_meter"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
 
     _supported_services: ClassVar[SupportedServicesType] = {
         None: {
@@ -221,10 +222,6 @@ class GUKKrasnodarMeter(GUKKrasnodarSensor):
     def __init__(self, *args, meter: "Meter", **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._meter = meter
-
-        self.entity_id: Optional[str] = (
-            "sensor." + self.entity_id_prefix + "_meter_" + meter.code
-        )
 
     #################################################################################
     # Implementation base of inherent class
@@ -287,13 +284,18 @@ class GUKKrasnodarMeter(GUKKrasnodarSensor):
         return f"{DOMAIN}_meter_{meter.account.code}_{meter.code}"
 
     @property
-    def state(self) -> Union[int, str]:
+    def native_value(self) -> Union[int, str]:
         indication = self._meter.last_indication
         if indication is None:
             return STATE_UNKNOWN
         if indication == 0:
             return 0
         return indication
+
+    @property
+    def state(self) -> Union[int, str]:
+        """Alias for native_value for base class compatibility."""
+        return self.native_value
 
     @property
     def sensor_related_attributes(self) -> Optional[Mapping[str, Any]]:

@@ -87,7 +87,7 @@ def make_common_async_setup_entry(
     async def _async_setup_entry(
         hass: HomeAssistant,
         config_entry: ConfigEntry,
-        async_add_devices,
+        async_add_entities,
     ):
         current_entity_platform = entity_platform.current_platform.get()
 
@@ -101,7 +101,7 @@ def make_common_async_setup_entry(
             hass,
             config_entry,
             current_entity_platform.domain,
-            async_add_devices,
+            async_add_entities,
             entity_cls,
             *args,
         )
@@ -375,12 +375,10 @@ class GUKKrasnodarEntity(Entity, Generic[_TAccount]):
                 ]
                 cls_entities = data_entities.get(self.__class__)
                 if cls_entities:
-                    remove_indices = []
-                    for idx, entity in enumerate(cls_entities):
-                        if self is entity:
-                            remove_indices.append(idx)
-                    for idx in remove_indices:
-                        cls_entities.pop(idx)
+                    for key, entity in list(cls_entities.items()):
+                        if entity is self:
+                            del cls_entities[key]
+                            break
 
     #################################################################################
     # Updater management API
