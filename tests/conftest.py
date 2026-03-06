@@ -115,7 +115,7 @@ def gukk_aioclient_mock(aioclient_mock: AiohttpClientMocker):
 
 @pytest.fixture
 def mock_account():
-    from guk_krasnodar.model import Account
+    from custom_components.guk_krasnodar.model import Account
 
     yield Account(
         id="12345", company_id="1", number="230123456", address="ул.Красная, д.1 кв.1"
